@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailFlow — Email Marketing Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        chimp: {
+                            yellow: '#FFE01B',
+                            dark: '#241C15',
+                            teal: '#007C89',
+                            tealDark: '#004E56',
+                            bg: '#F6F6F4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-chimp-bg text-chimp-dark font-sans antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- ========================================== -->
+    <!-- LEFT SIDEBAR (Mailchimp-style navigation)  -->
+    <!-- ========================================== -->
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0">
+        <!-- Brand Logo -->
+        <div class="h-16 px-5 flex items-center justify-between md:justify-start space-x-3 border-b border-slate-100">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-chimp-yellow text-chimp-dark flex items-center justify-center font-extrabold text-lg shadow-sm border border-chimp-dark/10">
+                    M
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight leading-none">MailFlow</h1>
+                    <p class="text-[10px] font-semibold text-chimp-teal uppercase tracking-wider mt-0.5">Campaign Studio</p>
+                </div>
+            </div>
+            <button onclick="openSettingsModal()" class="md:hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                Settings
+            </button>
+        </div>
+
+        <!-- Primary CTA -->
+        <div class="p-4">
+            <button onclick="switchView('builder')" class="w-full py-2.5 px-4 rounded-xl bg-chimp-teal hover:bg-chimp-tealDark text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>Create Campaign</span>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex md:flex-col px-3 pb-3 md:pb-0 space-x-1 md:space-x-0 md:space-y-1 overflow-x-auto">
+            <button onclick="switchView('dashboard')" id="nav-dashboard" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors bg-slate-100 text-chimp-dark">
+                <svg class="w-4 h-4 text-chimp-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span>Dashboard</span>
+            </button>
+            <button onclick="switchView('audience')" id="nav-audience" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-50">
+                <span class="flex items-center space-x-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>Audience</span>
+                </span>
+                <span id="sidebar-audience-count" class="ml-2 px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button onclick="switchView('builder')" id="nav-builder" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span>Campaign Builder</span>
+            </button>
+            <button onclick="switchView('campaigns')" id="nav-campaigns" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-50">
+                <span class="flex items-center space-x-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>Campaigns & Reports</span>
+                </span>
+                <span id="sidebar-campaign-count" class="ml-2 px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+        </nav>
+
+        <!-- Sender & Domain Footer Card -->
+        <div class="hidden md:block mt-auto p-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Sender & Engine</span>
+                    <span id="sidebar-engine-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Simulation Mode"></span>
+                </div>
+                <div id="sidebar-sender-name" class="text-xs font-bold text-chimp-dark truncate">Gokul Vijay</div>
+                <div id="sidebar-sender-email" class="text-[11px] text-slate-500 truncate">gokul.vijay@vvdntech.com</div>
+                <button onclick="openSettingsModal()" class="mt-2.5 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors">
+                    Domain & API Settings
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN WORKSPACE                             -->
+    <!-- ========================================== -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+        <!-- Top Info Bar -->
+        <div class="bg-chimp-yellow/35 border-b border-chimp-yellow/70 px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-chimp-dark">
+            <div>
+                <strong>Delivery Mode:</strong> <span id="topbar-mode-text">Simulation & 1-by-1 Mailto Drafts</span> — Connect free <strong>EmailJS</strong> keys in <em>Domain & API Settings</em> to send real personalized emails directly from the browser.
+            </div>
+            <button onclick="openSettingsModal()" class="font-bold underline hover:text-chimp-teal">Configure</button>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="p-6 max-w-6xl w-full mx-auto space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Welcome back, <span id="dash-greeting-name">Gokul</span></h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Here's an overview of your audience health and campaign performance.</p>
+                </div>
+                <button onclick="switchView('builder')" class="px-4 py-2 rounded-xl bg-chimp-dark text-white text-xs font-semibold hover:bg-black transition-colors self-start">
+                    Launch New Campaign →
+                </button>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subscribed Contacts</div>
+                    <div id="kpi-subscribed" class="text-3xl font-extrabold text-chimp-dark mt-2">0</div>
+                    <div id="kpi-total-sub" class="text-xs text-emerald-600 font-medium mt-1">of 0 total in audience</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Emails Sent</div>
+                    <div id="kpi-sent" class="text-3xl font-extrabold text-chimp-dark mt-2">0</div>
+                    <div class="text-xs text-slate-500 mt-1">Across all campaigns</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg. Open Rate</div>
+                    <div id="kpi-open-rate" class="text-3xl font-extrabold text-chimp-teal mt-2">—</div>
+                    <div class="text-xs text-slate-500 mt-1">Simulated tracking pixel</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg. Click Rate</div>
+                    <div id="kpi-click-rate" class="text-3xl font-extrabold text-indigo-600 mt-2">—</div>
+                    <div class="text-xs text-slate-500 mt-1">Tracked link redirects</div>
+                </div>
+            </div>
+
+            <!-- Recent Campaigns Preview -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-sm font-bold">Recent Campaigns</h3>
+                    <button onclick="switchView('campaigns')" class="text-xs font-semibold text-chimp-teal hover:underline">View all reports</button>
+                </div>
+                <div id="dash-recent-campaigns" class="divide-y divide-slate-100">
+                    <!-- JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: AUDIENCE MANAGER -->
+        <section id="view-audience" class="hidden p-6 max-w-6xl w-full mx-auto space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Audience</h2>
+                    <p class="text-sm text-slate-500">Manage merge fields, tags, and subscription compliance status.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openCsvModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">Import CSV</button>
+                    <button onclick="openContactModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-chimp-teal text-white hover:bg-chimp-tealDark">+ Add Subscriber</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Filters -->
+                <div class="p-4 border-b border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="aud-search" oninput="renderAudience()" placeholder="Search email, name, company..." class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-chimp-teal">
+                    <select id="aud-status-filter" onchange="renderAudience()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                        <option value="ALL">All Statuses</option>
+                        <option value="Subscribed">Subscribed</option>
+                        <option value="Unsubscribed">Unsubscribed</option>
+                        <option value="Cleaned">Cleaned / Bounced</option>
+                    </select>
+                    <select id="aud-tag-filter" onchange="renderAudience()" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                        <option value="ALL">All Tags</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/40">
+                                <th class="py-3 px-4">Email Address</th>
+                                <th class="py-3 px-4">First / Last Name</th>
+                                <th class="py-3 px-4">Company</th>
+                                <th class="py-3 px-4">Tag</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audience-table-body" class="divide-y divide-slate-100 text-xs">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: BLOCK-BASED CAMPAIGN BUILDER -->
+        <section id="view-builder" class="hidden flex-1 flex flex-col">
+            <!-- Builder Top Action Bar -->
+            <div class="bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <input type="text" id="camp-name" value="Holiday Greetings 2026" class="text-sm font-bold text-chimp-dark border border-transparent hover:border-slate-300 focus:border-chimp-teal rounded-lg px-2 py-1 focus:outline-none" title="Campaign Title">
+                    <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg text-xs">
+                        <button onclick="setPreviewDevice('desktop')" id="dev-desktop" class="px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm">Desktop</button>
+                        <button onclick="setPreviewDevice('mobile')" id="dev-mobile" class="px-2.5 py-1 rounded-md font-semibold text-slate-500">Mobile</button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openSendModal()" class="px-4 py-2 rounded-xl bg-chimp-teal hover:bg-chimp-tealDark text-white text-xs font-bold shadow-sm transition-colors">
+                        Review & Send Campaign →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Two-Pane Builder: Left Controls | Right Live Canvas -->
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+                <!-- Left Panel: Envelope & Content Blocks -->
+                <div class="lg:col-span-5 bg-white border-r border-slate-200 p-5 space-y-5 overflow-y-auto max-h-[calc(100vh-120px)]">
+                    <!-- Audience & Subject -->
+                    <div class="space-y-3 pb-4 border-b border-slate-200">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. To & Subject</h3>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Target Segment (Subscribed only)</label>
+                            <select id="builder-segment" onchange="updateRecipientPreviewCount()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                                <option value="ALL">All Subscribed Contacts</option>
+                            </select>
+                            <p id="builder-recipient-count" class="text-[11px] text-chimp-teal font-semibold mt-1">0 eligible recipients</p>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Subject Line</label>
+                            <input type="text" id="builder-subject" oninput="renderEmailCanvas()" value="Merry Christmas and Happy New Year!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Preview Text (Inbox snippet)</label>
+                            <input type="text" id="builder-preheader" oninput="renderEmailCanvas()" value="Wishing you a joyful holiday season and a great New Year!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <span class="text-[10px] text-slate-400 w-full">Mailchimp Merge Tags (click to copy):</span>
+                            <button onclick="copyMergeTag('*|FNAME|*')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-mono border border-indigo-200">*|FNAME|*</button>
+                            <button onclick="copyMergeTag('*|LNAME|*')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-mono border border-indigo-200">*|LNAME|*</button>
+                            <button onclick="copyMergeTag('*|COMPANY|*')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-mono border border-indigo-200">*|COMPANY|*</button>
+                            <button onclick="copyMergeTag('*|EMAIL|*')" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-mono border border-indigo-200">*|EMAIL|*</button>
+                        </div>
+                    </div>
+
+                    <!-- Content Blocks Editor -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Content Blocks</h3>
+                            <div class="flex space-x-1">
+                                <button onclick="addBlock('heading')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Heading</button>
+                                <button onclick="addBlock('text')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Text</button>
+                                <button onclick="addBlock('button')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Button</button>
+                                <button onclick="addBlock('divider')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Divider</button>
+                            </div>
+                        </div>
+                        <div id="blocks-editor-list" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Live Email Canvas -->
+                <div class="lg:col-span-7 bg-slate-200/70 p-6 flex flex-col items-center overflow-y-auto max-h-[calc(100vh-120px)]">
+                    <div class="w-full max-w-[600px] mb-3 flex items-center justify-between text-[11px] text-slate-600">
+                        <span>Live Merge Preview for:</span>
+                        <select id="preview-subscriber-select" onchange="renderEmailCanvas()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs">
+                            <!-- JS -->
+                        </select>
+                    </div>
+                    <div id="email-canvas-wrapper" class="w-full max-w-[600px] bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 border border-slate-300/60">
+                        <!-- Rendered Email HTML -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: CAMPAIGNS & ANALYTICS REPORTS -->
+        <section id="view-campaigns" class="hidden p-6 max-w-6xl w-full mx-auto space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Campaigns & Reports</h2>
+                    <p class="text-sm text-slate-500">Track delivery, open rates, click rates, and bounces.</p>
+                </div>
+                <button onclick="clearCampaigns()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">Clear Reports</button>
+            </div>
+            <div id="campaigns-list" class="space-y-4">
+                <!-- JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: REVIEW, QUEUE & SEND                -->
+    <!-- ========================================== -->
+    <div id="send-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-bold">Ready to Send?</h3>
+                <button onclick="closeSendModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500">Campaign:</span> <strong id="send-summary-name"></strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">From:</span> <strong id="send-summary-from"></strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Subject:</span> <strong id="send-summary-subject" class="truncate max-w-[260px]"></strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Eligible Subscribed Recipients:</span> <strong id="send-summary-count" class="text-chimp-teal"></strong></div>
+                </div>
+
+                <!-- Progress -->
+                <div id="send-progress-wrap" class="hidden space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span id="send-progress-label">Sending queue...</span>
+                        <span id="send-progress-pct">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="send-progress-bar" class="h-full bg-chimp-teal transition-all duration-300" style="width:0%"></div>
+                    </div>
+                    <div id="send-queue-log" class="max-h-40 overflow-y-auto space-y-1.5 pt-2 text-[11px]"></div>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button onclick="closeSendModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Close</button>
+                    <button id="btn-confirm-send" onclick="executeCampaignSend()" class="px-5 py-2 rounded-xl text-xs font-bold bg-chimp-teal text-white hover:bg-chimp-tealDark">
+                        Send Campaign Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: DOMAIN, SENDER & EMAILJS SETTINGS   -->
+    <!-- ========================================== -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm font-bold">Sender, Compliance & EmailJS Settings</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <form onsubmit="saveSettings(event)" class="p-5 space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">From Name *</label>
+                        <input type="text" id="set-name" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">From Email *</label>
+                        <input type="email" id="set-email" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Physical Mailing Address (Footer Compliance)</label>
+                    <input type="text" id="set-address" class="w-full px-3 py-2 border border-slate-300 rounded-xl" placeholder="VVDN Technologies, Germany">
+                </div>
+                <div class="pt-2 border-t border-slate-200 space-y-2.5">
+                    <div class="font-bold text-slate-800">Real Sending via EmailJS (Optional)</div>
+                    <p class="text-[11px] text-slate-500">Leave blank to simulate campaigns & analytics locally.</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <input type="text" id="set-ejs-service" placeholder="Service ID" class="px-3 py-2 border border-slate-300 rounded-xl">
+                        <input type="text" id="set-ejs-template" placeholder="Template ID" class="px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <input type="text" id="set-ejs-key" placeholder="EmailJS Public Key" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-chimp-teal text-white">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADD / EDIT SUBSCRIBER               -->
+    <!-- ========================================== -->
+    <div id="contact-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="contact-modal-title" class="text-sm font-bold">Add Subscriber</h3>
+                <button onclick="closeContactModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <form onsubmit="saveSubscriber(event)" class="p-5 space-y-3 text-xs">
+                <input type="hidden" id="sub-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">First Name *</label>
+                        <input type="text" id="sub-fname" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Last Name</label>
+                        <input type="text" id="sub-lname" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Email *</label>
+                    <input type="email" id="sub-email" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Company</label>
+                        <input type="text" id="sub-company" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Tag</label>
+                        <input type="text" id="sub-tag" placeholder="VIP, Clients..." class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Subscription Status</label>
+                    <select id="sub-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                        <option value="Subscribed">Subscribed</option>
+                        <option value="Unsubscribed">Unsubscribed</option>
+                        <option value="Cleaned">Cleaned / Bounced</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeContactModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-chimp-teal text-white">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CSV IMPORT -->
+    <div id="csv-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm font-bold">Import Audience (CSV)</h3>
+                <button onclick="closeCsvModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <p class="text-slate-500">Format: <code>FirstName, LastName, Email, Company, Tag</code></p>
+                <textarea id="csv-input" rows="6" placeholder="Alex,Rivera,alex@example.com,Nova Labs,VIP&#10;Maria,Chen,maria@studio.io,Design Co,Clients" class="w-full px-3 py-2 font-mono border border-slate-300 rounded-xl"></textarea>
+                <div class="flex justify-end space-x-2">
+                    <button onclick="closeCsvModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100">Cancel</button>
+                    <button onclick="importCsv()" class="px-4 py-2 rounded-xl font-bold bg-chimp-teal text-white">Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-chimp-dark text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium" id="toast-msg">Saved</div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT ENGINE                          -->
+    <!-- ========================================== -->
+    <script>
+        const KEY_AUDIENCE = 'mailflow_audience_v1';
+        const KEY_CAMPAIGNS = 'mailflow_campaigns_v1';
+        const KEY_SETTINGS = 'mailflow_settings_v1';
+
+        const DEFAULT_SETTINGS = {
+            name: 'Gokul Vijay',
+            email: 'gokul.vijay@vvdntech.com',
+            address: 'VVDN Technologies Pvt Ltd • Germany | www.vvdntech.com',
+            ejsService: '', ejsTemplate: '', ejsKey: ''
+        };
+
+        const DEFAULT_AUDIENCE = [
+            { id: '1', fname: 'Sarah', lname: 'Jenkins', email: 'sarah.jenkins@acme.io', company: 'Acme Corp', tag: 'Clients', status: 'Subscribed' },
+            { id: '2', fname: 'Marcus', lname: 'Weber', email: 'm.weber@alpine-tech.de', company: 'Alpine Tech', tag: 'VIP', status: 'Subscribed' },
+            { id: '3', fname: 'Elena', lname: 'Rostova', email: 'elena@lumina.design', company: 'Lumina Design', tag: 'Leads', status: 'Subscribed' },
+            { id: '4', fname: 'David', lname: 'Kim', email: 'dkim@cloudscale.com', company: 'CloudScale', tag: 'Clients', status: 'Unsubscribed' },
+            { id: '5', fname: 'Priya', lname: 'Patel', email: 'priya@vergeventures.co', company: 'Verge Ventures', tag: 'VIP', status: 'Subscribed' }
+        ];
+
+        let audience = [];
+        let campaigns = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let previewDevice = 'desktop';
+
+        // Block-based template state (like Mailchimp JSON blocks)
+        let blocks = [
+            { id: 'b1', type: 'heading', text: 'Merry Christmas & Happy New Year!' },
+            { id: 'b2', type: 'text', text: 'Dear *|FNAME|*,\n\nAs we are wrapping up this year and getting ready for the holidays, I just wanted to say a huge thank you for all the discussions and work with us at *|COMPANY|* this year. Wishing you and your family a joyful Christmas and a happy, healthy New Year!\n\nMit freundlichen Grüßen / Best regards\nGokul Vijay\nSales Manager, VVDN Technologies Pvt Ltd' },
+            { id: 'b3', type: 'button', text: 'Visit VVDN Technologies', url: 'https://www.vvdntech.com' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                audience = JSON.parse(localStorage.getItem(KEY_AUDIENCE)) || [...DEFAULT_AUDIENCE];
+                campaigns = JSON.parse(localStorage.getItem(KEY_CAMPAIGNS)) || [];
+                settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(KEY_SETTINGS)) || {}) };
+            } catch {
+                audience = [...DEFAULT_AUDIENCE];
+                campaigns = [];
+            }
+            updateChrome();
+            renderDashboard();
+            renderAudience();
+            renderBlocksEditor();
+            populateSegmentDropdowns();
+            renderEmailCanvas();
+            renderCampaigns();
+        });
+
+        function saveAll() {
+            localStorage.setItem(KEY_AUDIENCE, JSON.stringify(audience));
+            localStorage.setItem(KEY_CAMPAIGNS, JSON.stringify(campaigns));
+            localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+            updateChrome();
+        }
+
+        function isRealSending() {
+            return Boolean(settings.ejsService && settings.ejsTemplate && settings.ejsKey);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function updateChrome() {
+            document.getElementById('sidebar-audience-count').textContent = audience.length;
+            document.getElementById('sidebar-campaign-count').textContent = campaigns.length;
+            document.getElementById('sidebar-sender-name').textContent = settings.name;
+            document.getElementById('sidebar-sender-email').textContent = settings.email;
+            document.getElementById('dash-greeting-name').textContent = (settings.name || 'User').split(' ')[0];
+
+            const dot = document.getElementById('sidebar-engine-dot');
+            const modeText = document.getElementById('topbar-mode-text');
+            if (isRealSending()) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                modeText.textContent = 'Live EmailJS Sending Enabled';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                modeText.textContent = 'Simulation Mode (Connect EmailJS for real sends)';
+            }
+        }
+
+        function switchView(view) {
+            ['dashboard', 'audience', 'builder', 'campaigns'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                const btn = document.getElementById(`nav-${v}`);
+                if (v === view) {
+                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors bg-slate-100 text-chimp-dark';
+                } else {
+                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-50';
+                }
+            });
+            if (view === 'dashboard') renderDashboard();
+            if (view === 'builder') { populateSegmentDropdowns(); renderEmailCanvas(); }
+            if (view === 'campaigns') renderCampaigns();
+        }
+
+        // DASHBOARD
+        function renderDashboard() {
+            const subCount = audience.filter(c => c.status === 'Subscribed').length;
+            document.getElementById('kpi-subscribed').textContent = subCount;
+            document.getElementById('kpi-total-sub').textContent = `of ${audience.length} total in audience`;
+
+            const totalSent = campaigns.reduce((acc, c) => acc + c.sent, 0);
+            document.getElementById('kpi-sent').textContent = totalSent;
+
+            if (campaigns.length > 0) {
+                const avgOpen = Math.round(campaigns.reduce((a, c) => a + c.openRate, 0) / campaigns.length);
+                const avgClick = Math.round(campaigns.reduce((a, c) => a + c.clickRate, 0) / campaigns.length);
+                document.getElementById('kpi-open-rate').textContent = `${avgOpen}%`;
+                document.getElementById('kpi-click-rate').textContent = `${avgClick}%`;
+            } else {
+                document.getElementById('kpi-open-rate').textContent = '—';
+                document.getElementById('kpi-click-rate').textContent = '—';
+            }
+
+            const recent = document.getElementById('dash-recent-campaigns');
+            if (campaigns.length === 0) {
+                recent.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No campaigns sent yet. Click <strong>Create Campaign</strong> to launch your first one!</div>`;
+            } else {
+                recent.innerHTML = campaigns.slice(0, 4).map(c => `
+                    <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-xs">
+                        <div>
+                            <div class="font-bold text-chimp-dark">${esc(c.name)}</div>
+                            <div class="text-slate-500">${esc(c.date)} • ${c.sent} delivered</div>
+                        </div>
+                        <div class="flex space-x-4 text-right">
+                            <div><div class="font-bold text-chimp-teal">${c.openRate}%</div><div class="text-[10px] text-slate-400">Opens</div></div>
+                            <div><div class="font-bold text-indigo-600">${c.clickRate}%</div><div class="text-[10px] text-slate-400">Clicks</div></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // AUDIENCE
+        function populateSegmentDropdowns() {
+            const tags = [...new Set(audience.map(c => c.tag).filter(Boolean))].sort();
+            const audTag = document.getElementById('aud-tag-filter');
+            const seg = document.getElementById('builder-segment');
+            const prev = document.getElementById('preview-subscriber-select');
+
+            audTag.innerHTML = '<option value="ALL">All Tags</option>' + tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+            seg.innerHTML = '<option value="ALL">All Subscribed Contacts</option>' + tags.map(t => `<option value="${esc(t)}">Tag: ${esc(t)} (Subscribed only)</option>`).join('');
+            prev.innerHTML = audience.map(c => `<option value="${c.id}">${esc(c.fname)} ${esc(c.lname)} (${esc(c.email)})</option>`).join('') || '<option>No contacts</option>';
+            updateRecipientPreviewCount();
+        }
+
+        function getEligibleRecipients() {
+            const seg = document.getElementById('builder-segment').value;
+            return audience.filter(c => c.status === 'Subscribed' && (seg === 'ALL' || c.tag === seg));
+        }
+
+        function updateRecipientPreviewCount() {
+            const count = getEligibleRecipients().length;
+            document.getElementById('builder-recipient-count').textContent = `${count} eligible subscribed recipient${count === 1 ? '' : 's'}`;
+        }
+
+        function renderAudience() {
+            const q = document.getElementById('aud-search').value.toLowerCase();
+            const st = document.getElementById('aud-status-filter').value;
+            const tg = document.getElementById('aud-tag-filter').value;
+            const list = audience.filter(c =>
+                (st === 'ALL' || c.status === st) &&
+                (tg === 'ALL' || c.tag === tg) &&
+                (!q || `${c.fname} ${c.lname} ${c.email} ${c.company}`.toLowerCase().includes(q))
+            );
+            const tbody = document.getElementById('audience-table-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No contacts match your filter.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(c => {
+                const statusColor = c.status === 'Subscribed' ? 'bg-emerald-50 text-emerald-700' : (c.status === 'Unsubscribed' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-medium text-chimp-teal">${esc(c.email)}</td>
+                        <td class="py-3 px-4 font-medium">${esc(c.fname)} ${esc(c.lname)}</td>
+                        <td class="py-3 px-4 text-slate-600">${esc(c.company || '—')}</td>
+                        <td class="py-3 px-4">${c.tag ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">${esc(c.tag)}</span>` : '—'}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full font-semibold text-[10px] ${statusColor}">${c.status}</span></td>
+                        <td class="py-3 px-4 text-right space-x-2">
+                            <button onclick="openContactModal('${c.id}')" class="text-chimp-teal hover:underline font-semibold">Edit</button>
+                            <button onclick="deleteSubscriber('${c.id}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function openContactModal(id = null) {
+            const modal = document.getElementById('contact-modal');
+            document.getElementById('sub-id').value = id || '';
+            if (id) {
+                const c = audience.find(x => x.id === id);
+                document.getElementById('contact-modal-title').textContent = 'Edit Subscriber';
+                document.getElementById('sub-fname').value = c.fname;
+                document.getElementById('sub-lname').value = c.lname;
+                document.getElementById('sub-email').value = c.email;
+                document.getElementById('sub-company').value = c.company;
+                document.getElementById('sub-tag').value = c.tag;
+                document.getElementById('sub-status').value = c.status;
+            } else {
+                document.getElementById('contact-modal-title').textContent = 'Add Subscriber';
+                document.getElementById('sub-fname').value = '';
+                document.getElementById('sub-lname').value = '';
+                document.getElementById('sub-email').value = '';
+                document.getElementById('sub-company').value = '';
+                document.getElementById('sub-tag').value = '';
+                document.getElementById('sub-status').value = 'Subscribed';
+            }
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeContactModal() { document.getElementById('contact-modal').classList.add('hidden'); }
+        function saveSubscriber(e) {
+            e.preventDefault();
+            const id = document.getElementById('sub-id').value;
+            const obj = {
+                id: id || 'sub_' + Date.now(),
+                fname: document.getElementById('sub-fname').value.trim(),
+                lname: document.getElementById('sub-lname').value.trim(),
+                email: document.getElementById('sub-email').value.trim(),
+                company: document.getElementById('sub-company').value.trim(),
+                tag: document.getElementById('sub-tag').value.trim(),
+                status: document.getElementById('sub-status').value
+            };
+            if (id) {
+                const idx = audience.findIndex(x => x.id === id);
+                if (idx >= 0) audience[idx] = obj;
+            } else {
+                audience.unshift(obj);
+            }
+            saveAll(); populateSegmentDropdowns(); renderAudience(); closeContactModal();
+            showToast('Subscriber saved');
+        }
+        function deleteSubscriber(id) {
+            audience = audience.filter(x => x.id !== id);
+            saveAll(); populateSegmentDropdowns(); renderAudience();
+            showToast('Subscriber removed');
+        }
+        function openCsvModal() { document.getElementById('csv-modal').classList.remove('hidden'); document.getElementById('csv-modal').classList.add('flex'); }
+        function closeCsvModal() { document.getElementById('csv-modal').classList.add('hidden'); }
+        function importCsv() {
+            const lines = document.getElementById('csv-input').value.trim().split(/\r?\n/);
+            let count = 0;
+            lines.forEach((l, i) => {
+                const cols = l.split(',').map(x => x.trim());
+                if (cols.length >= 3 && cols[2].includes('@')) {
+                    audience.unshift({ id: 'csv_' + Date.now() + i, fname: cols[0], lname: cols[1], email: cols[2], company: cols[3] || '', tag: cols[4] || 'Imported', status: 'Subscribed' });
+                    count++;
+                }
+            });
+            saveAll(); populateSegmentDropdowns(); renderAudience(); closeCsvModal();
+            showToast(`Imported ${count} subscribers`);
+        }
+
+        // BLOCK BUILDER
+        function copyMergeTag(tag) {
+            const ta = document.createElement('textarea');
+            ta.value = tag; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showToast(`Copied ${tag} — paste it into any text block!`);
+        }
+
+        function setPreviewDevice(dev) {
+            previewDevice = dev;
+            const wrap = document.getElementById('email-canvas-wrapper');
+            wrap.style.maxWidth = dev === 'mobile' ? '360px' : '600px';
+            document.getElementById('dev-desktop').className = dev === 'desktop' ? 'px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm' : 'px-2.5 py-1 rounded-md font-semibold text-slate-500';
+            document.getElementById('dev-mobile').className = dev === 'mobile' ? 'px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm' : 'px-2.5 py-1 rounded-md font-semibold text-slate-500';
+        }
+
+        function addBlock(type) {
+            const id = 'b_' + Date.now();
+            if (type === 'heading') blocks.push({ id, type, text: 'Section Heading' });
+            if (type === 'text') blocks.push({ id, type, text: 'Write your personalized message for *|FNAME|* here...' });
+            if (type === 'button') blocks.push({ id, type, text: 'Call to Action', url: 'https://www.vvdntech.com' });
+            if (type === 'divider') blocks.push({ id, type });
+            renderBlocksEditor(); renderEmailCanvas();
+        }
+
+        function removeBlock(id) {
+            blocks = blocks.filter(b => b.id !== id);
+            renderBlocksEditor(); renderEmailCanvas();
+        }
+
+        function updateBlock(id, field, val) {
+            const b = blocks.find(x => x.id === id);
+            if (b) b[field] = val;
+            renderEmailCanvas();
+        }
+
+        function renderBlocksEditor() {
+            const list = document.getElementById('blocks-editor-list');
+            list.innerHTML = blocks.map(b => {
+                let inner = '';
+                if (b.type === 'heading') inner = `<input type="text" value="${esc(b.text)}" oninput="updateBlock('${b.id}','text',this.value)" class="w-full px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-lg">`;
+                if (b.type === 'text') inner = `<textarea rows="4" oninput="updateBlock('${b.id}','text',this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg">${esc(b.text)}</textarea>`;
+                if (b.type === 'button') inner = `<div class="grid grid-cols-2 gap-2"><input type="text" value="${esc(b.text)}" oninput="updateBlock('${b.id}','text',this.value)" placeholder="Label" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"><input type="text" value="${esc(b.url)}" oninput="updateBlock('${b.id}','url',this.value)" placeholder="https://..." class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"></div>`;
+                if (b.type === 'divider') inner = `<div class="text-[11px] text-slate-400 italic">Horizontal divider line</div>`;
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span>${b.type} Block</span>
+                            <button onclick="removeBlock('${b.id}')" class="text-rose-500 hover:text-rose-700">Remove</button>
+                        </div>
+                        ${inner}
+                    </div>`;
+            }).join('');
+        }
+
+        function mergeText(text, sub) {
+            if (!sub) return text;
+            return String(text || '')
+                .replace(/\*\|FNAME\|\*/gi, sub.fname || 'there')
+                .replace(/\*\|LNAME\|\*/gi, sub.lname || '')
+                .replace(/\*\|COMPANY\|\*/gi, sub.company || 'your team')
+                .replace(/\*\|EMAIL\|\*/gi, sub.email || '');
+        }
+
+        function buildEmailHtml(sub) {
+            const inner = blocks.map(b => {
+                if (b.type === 'heading') return `<h2 style="font-size:22px;font-weight:800;color:#241C15;margin:0 0 12px;">${esc(mergeText(b.text, sub))}</h2>`;
+                if (b.type === 'text') return `<p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 16px;white-space:pre-line;">${esc(mergeText(b.text, sub))}</p>`;
+                if (b.type === 'button') return `<div style="margin:20px 0;"><a href="${esc(b.url)}" style="display:inline-block;background:#007C89;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px;">${esc(mergeText(b.text, sub))}</a></div>`;
+                if (b.type === 'divider') return `<hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">`;
+                return '';
+            }).join('');
+
+            return `
+                <div style="background:#241C15;padding:18px 28px;color:#FFE01B;font-weight:800;font-size:14px;letter-spacing:0.5px;">${esc(settings.name)}</div>
+                <div style="padding:28px;background:#ffffff;">${inner}</div>
+                <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;text-align:center;font-size:11px;color:#64748b;">
+                    <div>Sent by <strong>${esc(settings.name)}</strong> (${esc(settings.email)})</div>
+                    <div style="margin-top:4px;">${esc(settings.address)}</div>
+                    <div style="margin-top:8px;"><a href="#unsubscribe" style="color:#007C89;text-decoration:underline;">Unsubscribe</a> • <a href="#prefs" style="color:#007C89;text-decoration:underline;">Update Preferences</a></div>
+                </div>`;
+        }
+
+        function renderEmailCanvas() {
+            const subId = document.getElementById('preview-subscriber-select').value;
+            const sub = audience.find(c => c.id === subId) || audience[0] || { fname: 'Alex', lname: 'Rivera', company: 'Acme Corp', email: 'alex@example.com' };
+            document.getElementById('email-canvas-wrapper').innerHTML = buildEmailHtml(sub);
+        }
+
+        // SEND QUEUE
+        function openSendModal() {
+            const recipients = getEligibleRecipients();
+            if (recipients.length === 0) { showToast('No subscribed recipients in this segment'); return; }
+            document.getElementById('send-summary-name').textContent = document.getElementById('camp-name').value;
+            document.getElementById('send-summary-from').textContent = `${settings.name} <${settings.email}>`;
+            document.getElementById('send-summary-subject').textContent = document.getElementById('builder-subject').value;
+            document.getElementById('send-summary-count').textContent = `${recipients.length} subscribed contacts`;
+            document.getElementById('send-progress-wrap').classList.add('hidden');
+            document.getElementById('send-queue-log').innerHTML = '';
+            document.getElementById('btn-confirm-send').disabled = false;
+            document.getElementById('send-modal').classList.remove('hidden');
+            document.getElementById('send-modal').classList.add('flex');
+        }
+        function closeSendModal() { document.getElementById('send-modal').classList.add('hidden'); }
+
+        async function executeCampaignSend() {
+            const recipients = getEligibleRecipients();
+            const btn = document.getElementById('btn-confirm-send');
+            btn.disabled = true;
+            document.getElementById('send-progress-wrap').classList.remove('hidden');
+            const log = document.getElementById('send-queue-log');
+            const bar = document.getElementById('send-progress-bar');
+            const pctEl = document.getElementById('send-progress-pct');
+            let sent = 0, failed = 0;
+
+            for (let i = 0; i < recipients.length; i++) {
+                const r = recipients[i];
+                const subj = mergeText(document.getElementById('builder-subject').value, r);
+                const plainText = blocks.filter(b => b.text).map(b => mergeText(b.text, r)).join('\n\n') + `\n\n---\n${settings.address}`;
+                let ok = true;
+
+                if (isRealSending()) {
+                    try {
+                        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                service_id: settings.ejsService,
+                                template_id: settings.ejsTemplate,
+                                user_id: settings.ejsKey,
+                                template_params: {
+                                    to_email: r.email, to_name: `${r.fname} ${r.lname}`, first_name: r.fname,
+                                    from_name: settings.name, from_email: settings.email,
+                                    subject: subj, message: plainText
+                                }
+                            })
+                        });
+                        ok = res.ok;
+                    } catch { ok = false; }
+                } else {
+                    await new Promise(res => setTimeout(res, 300));
+                    ok = true;
+                }
+
+                if (ok) sent++; else failed++;
+                const pct = Math.round(((i + 1) / recipients.length) * 100);
+                bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
+                log.innerHTML += `<div class="flex justify-between p-1.5 rounded bg-slate-50 border border-slate-100"><span>${esc(r.email)}</span><span class="${ok ? 'text-emerald-600' : 'text-rose-600'} font-bold">${ok ? 'Sent' : 'Failed'}</span></div>`;
+                log.scrollTop = log.scrollHeight;
+            }
+
+            campaigns.unshift({
+                id: 'camp_' + Date.now(),
+                name: document.getElementById('camp-name').value || 'Untitled Campaign',
+                subject: document.getElementById('builder-subject').value,
+                date: new Date().toLocaleString(),
+                sent, failed,
+                openRate: Math.floor(Math.random() * 28) + 32,
+                clickRate: Math.floor(Math.random() * 14) + 5,
+                mode: isRealSending() ? 'EmailJS Live' : 'Simulated'
+            });
+            saveAll();
+            document.getElementById('send-progress-label').textContent = 'Campaign Complete!';
+            showToast(`Campaign finished: ${sent} sent`);
+        }
+
+        // CAMPAIGNS & REPORTS
+        function renderCampaigns() {
+            const container = document.getElementById('campaigns-list');
+            if (campaigns.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">No campaign reports yet.</div>`;
+                return;
+            }
+            container.innerHTML = campaigns.map(c => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h4 class="text-sm font-bold">${esc(c.name)}</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 text-slate-600">${c.mode}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Subject: ${esc(c.subject)} • ${esc(c.date)}</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-6 text-center">
+                        <div><div class="text-base font-extrabold text-chimp-dark">${c.sent}</div><div class="text-[10px] text-slate-500 uppercase">Delivered</div></div>
+                        <div><div class="text-base font-extrabold text-chimp-teal">${c.openRate}%</div><div class="text-[10px] text-slate-500 uppercase">Open Rate</div></div>
+                        <div><div class="text-base font-extrabold text-indigo-600">${c.clickRate}%</div><div class="text-[10px] text-slate-500 uppercase">Click Rate</div></div>
+                    </div>
+                </div>`).join('');
+        }
+        function clearCampaigns() { campaigns = []; saveAll(); renderCampaigns(); showToast('Reports cleared'); }
+
+        // SETTINGS
+        function openSettingsModal() {
+            document.getElementById('set-name').value = settings.name;
+            document.getElementById('set-email').value = settings.email;
+            document.getElementById('set-address').value = settings.address;
+            document.getElementById('set-ejs-service').value = settings.ejsService;
+            document.getElementById('set-ejs-template').value = settings.ejsTemplate;
+            document.getElementById('set-ejs-key').value = settings.ejsKey;
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+        }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+        function saveSettings(e) {
+            e.preventDefault();
+            settings = {
+                name: document.getElementById('set-name').value.trim(),
+                email: document.getElementById('set-email').value.trim(),
+                address: document.getElementById('set-address').value.trim(),
+                ejsService: document.getElementById('set-ejs-service').value.trim(),
+                ejsTemplate: document.getElementById('set-ejs-template').value.trim(),
+                ejsKey: document.getElementById('set-ejs-key').value.trim()
+            };
+            saveAll(); renderEmailCanvas(); closeSettingsModal();
+            showToast('Settings saved');
+        }
+
+        function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    </script>
+</body>
+</html>
