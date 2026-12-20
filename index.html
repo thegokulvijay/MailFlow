@@ -954,6 +954,7 @@
                     ? mergeText(document.getElementById('custom-html-input')?.value || '', r)
                     : blocks.filter(b => b.text).map(b => mergeText(b.text, r)).join('\n\n') + `\n\n---\n${settings.address}`;
                 let ok = true;
+                let errorMsg = '';
 
                 if (isRealSending()) {
                     try {
@@ -972,7 +973,13 @@
                             })
                         });
                         ok = res.ok;
-                    } catch { ok = false; }
+                        if (!ok) {
+                            errorMsg = await res.text();
+                        }
+                    } catch (err) {
+                        ok = false;
+                        errorMsg = err.message || 'Network error';
+                    }
                 } else {
                     await new Promise(res => setTimeout(res, 300));
                     ok = true;
@@ -981,7 +988,7 @@
                 if (ok) sent++; else failed++;
                 const pct = Math.round(((i + 1) / recipients.length) * 100);
                 bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
-                log.innerHTML += `<div class="flex justify-between p-1.5 rounded bg-slate-50 border border-slate-100"><span>${esc(r.email)}</span><span class="${ok ? 'text-emerald-600' : 'text-rose-600'} font-bold">${ok ? 'Sent' : 'Failed'}</span></div>`;
+                log.innerHTML += `<div class="flex flex-col p-1.5 rounded bg-slate-50 border border-slate-100"><div class="flex justify-between"><span>${esc(r.email)}</span><span class="${ok ? 'text-emerald-600' : 'text-rose-600'} font-bold">${ok ? 'Sent' : 'Failed'}</span></div>${!ok && errorMsg ? `<div class="text-[10px] text-rose-500 mt-0.5 break-words">${esc(errorMsg)}</div>` : ''}</div>`;
                 log.scrollTop = log.scrollHeight;
             }
 
