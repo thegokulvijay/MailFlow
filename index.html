@@ -261,17 +261,35 @@
 
                     <!-- Content Blocks Editor -->
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Content Blocks</h3>
-                            <div class="flex space-x-1">
-                                <button onclick="addBlock('heading')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Heading</button>
-                                <button onclick="addBlock('text')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Text</button>
-                                <button onclick="addBlock('button')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Button</button>
-                                <button onclick="addBlock('divider')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Divider</button>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Content Editor</h3>
+                            <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg text-[10px]">
+                                <button type="button" onclick="setEditorMode('blocks')" id="mode-blocks" class="px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm text-chimp-dark">Blocks</button>
+                                <button type="button" onclick="setEditorMode('html')" id="mode-html" class="px-2.5 py-1 rounded-md font-semibold text-slate-500">Custom HTML</button>
                             </div>
                         </div>
-                        <div id="blocks-editor-list" class="space-y-3">
-                            <!-- Populated via JS -->
+
+                        <!-- BLOCKS MODE -->
+                        <div id="blocks-editor-panel" class="space-y-3">
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="addBlock('heading')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Heading</button>
+                                <button type="button" onclick="addBlock('text')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Text</button>
+                                <button type="button" onclick="addBlock('button')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Button</button>
+                                <button type="button" onclick="addBlock('divider')" class="px-2 py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">+ Divider</button>
+                            </div>
+                            <div id="blocks-editor-list" class="space-y-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- CUSTOM HTML MODE -->
+                        <div id="html-editor-panel" class="hidden space-y-2">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                <span>Paste your custom HTML email template below:</span>
+                                <button type="button" onclick="loadSampleHtmlTemplate()" class="text-chimp-teal font-semibold hover:underline">Load Holiday Template</button>
+                            </div>
+                            <textarea id="custom-html-input" rows="16" oninput="renderEmailCanvas()" placeholder="Paste your HTML email code here... Supports *|FNAME|* and {{first_name}}" class="w-full px-3 py-2.5 text-[11px] font-mono leading-relaxed border border-slate-300 rounded-xl bg-slate-900 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-chimp-teal resize-y"></textarea>
+                            <p class="text-[10px] text-slate-400">Tip: Both <code>*|FNAME|*</code> and <code>{{first_name}}</code> merge tags are replaced automatically in the preview and when sending.</p>
                         </div>
                     </div>
                 </div>
@@ -487,6 +505,7 @@
         let campaigns = [];
         let settings = { ...DEFAULT_SETTINGS };
         let previewDevice = 'desktop';
+        let editorMode = 'blocks'; // 'blocks' or 'html'
 
         // Block-based template state (like Mailchimp JSON blocks)
         let blocks = [
@@ -782,10 +801,55 @@
                 .replace(/\*\|FNAME\|\*/gi, sub.fname || 'there')
                 .replace(/\*\|LNAME\|\*/gi, sub.lname || '')
                 .replace(/\*\|COMPANY\|\*/gi, sub.company || 'your team')
-                .replace(/\*\|EMAIL\|\*/gi, sub.email || '');
+                .replace(/\*\|EMAIL\|\*/gi, sub.email || '')
+                .replace(/\{\{first_name\}\}/gi, sub.fname || 'there')
+                .replace(/\{\{last_name\}\}/gi, sub.lname || '')
+                .replace(/\{\{company\}\}/gi, sub.company || 'your team')
+                .replace(/\{\{email\}\}/gi, sub.email || '');
+        }
+
+        function setEditorMode(mode) {
+            editorMode = mode;
+            const isBlocks = mode === 'blocks';
+            document.getElementById('blocks-editor-panel').classList.toggle('hidden', !isBlocks);
+            document.getElementById('html-editor-panel').classList.toggle('hidden', isBlocks);
+            document.getElementById('mode-blocks').className = isBlocks
+                ? 'px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm text-chimp-dark'
+                : 'px-2.5 py-1 rounded-md font-semibold text-slate-500';
+            document.getElementById('mode-html').className = !isBlocks
+                ? 'px-2.5 py-1 rounded-md font-semibold bg-white shadow-sm text-chimp-dark'
+                : 'px-2.5 py-1 rounded-md font-semibold text-slate-500';
+            renderEmailCanvas();
+        }
+
+        function loadSampleHtmlTemplate() {
+            const input = document.getElementById('custom-html-input');
+            input.value = `<div style="font-family: 'Trebuchet MS', Helvetica, Arial, sans-serif; color: #374151; padding: 28px 36px;">
+  <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: #2d6a4f;">Season's Greetings</p>
+  <h1 style="margin: 0 0 20px 0; font-size: 24px; color: #111827;">Merry Christmas &amp; Happy New Year!</h1>
+  <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65;">Dear <strong>{{first_name}}</strong>,</p>
+  <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65;">As we are wrapping up this year and getting ready for the holidays, I just wanted to say a huge thank you for all the discussions and work with us this year. Wishing you and your family a joyful Christmas and a happy, healthy New Year!</p>
+  <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65;">I'm really looking forward to continuing our discussions in the new year and diving into some fresh topics and ideas together.</p>
+  <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.65;">Enjoy a well-deserved break over the holidays, and see you in the new year!</p>
+  <div style="border-top: 1px solid #e5e7eb; padding-top: 16px; font-size: 14px; line-height: 1.6;">
+    <p style="margin: 0 0 8px 0; color: #6b7280;">Mit freundlichen Grüßen / Best regards</p>
+    <p style="margin: 0; font-weight: bold; color: #111827;">Gokul Vijay</p>
+    <p style="margin: 0; font-size: 13px; color: #4b5563;">Sales Manager<br><strong>VVDN Technologies Pvt Ltd</strong><br>Email: gokul.vijay@vvdntech.com<br>Phone: +49 17256 72307 | +49 15560 314562<br>Web: www.vvdntech.com</p>
+  </div>
+</div>`;
+            renderEmailCanvas();
+            showToast('Holiday HTML template loaded');
         }
 
         function buildEmailHtml(sub) {
+            if (editorMode === 'html') {
+                const rawHtml = document.getElementById('custom-html-input')?.value || '';
+                if (!rawHtml.trim()) {
+                    return `<div style="padding:36px;text-align:center;color:#94a3b8;font-size:13px;">Paste your custom HTML code in the left editor or click <strong>Load Holiday Template</strong> to preview it here.</div>`;
+                }
+                return mergeText(rawHtml, sub);
+            }
+
             const inner = blocks.map(b => {
                 if (b.type === 'heading') return `<h2 style="font-size:22px;font-weight:800;color:#241C15;margin:0 0 12px;">${esc(mergeText(b.text, sub))}</h2>`;
                 if (b.type === 'text') return `<p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 16px;white-space:pre-line;">${esc(mergeText(b.text, sub))}</p>`;
@@ -839,7 +903,9 @@
             for (let i = 0; i < recipients.length; i++) {
                 const r = recipients[i];
                 const subj = mergeText(document.getElementById('builder-subject').value, r);
-                const plainText = blocks.filter(b => b.text).map(b => mergeText(b.text, r)).join('\n\n') + `\n\n---\n${settings.address}`;
+                const messageContent = editorMode === 'html'
+                    ? mergeText(document.getElementById('custom-html-input')?.value || '', r)
+                    : blocks.filter(b => b.text).map(b => mergeText(b.text, r)).join('\n\n') + `\n\n---\n${settings.address}`;
                 let ok = true;
 
                 if (isRealSending()) {
@@ -854,7 +920,7 @@
                                 template_params: {
                                     to_email: r.email, to_name: `${r.fname} ${r.lname}`, first_name: r.fname,
                                     from_name: settings.name, from_email: settings.email,
-                                    subject: subj, message: plainText
+                                    subject: subj, message: messageContent
                                 }
                             })
                         });
