@@ -28,6 +28,46 @@
             }
         }
     </script>
+    <style>
+        /* Dynamic Micro-Interactions & View Transitions */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes progressShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .view-animate {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .modal-card-animate {
+            animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .card-hover {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -10px rgba(36, 28, 21, 0.14);
+            border-color: rgba(0, 124, 137, 0.28);
+        }
+        .shimmer-bar {
+            background-image: linear-gradient(90deg, #007C89 0%, #0ea5b7 45%, #007C89 90%);
+            background-size: 200% 100%;
+            animation: progressShimmer 1.6s linear infinite;
+        }
+        .btn-press {
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+    </style>
 </head>
 <body class="bg-chimp-bg text-chimp-dark font-sans antialiased min-h-screen flex flex-col md:flex-row">
 
@@ -53,7 +93,7 @@
 
         <!-- Primary CTA -->
         <div class="p-4">
-            <button onclick="switchView('builder')" class="w-full py-2.5 px-4 rounded-xl bg-chimp-teal hover:bg-chimp-tealDark text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center space-x-2">
+            <button onclick="switchView('builder')" class="btn-press w-full py-2.5 px-4 rounded-xl bg-chimp-teal hover:bg-chimp-tealDark text-white text-sm font-semibold shadow-sm hover:shadow-md flex items-center justify-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                 <span>Create Campaign</span>
             </button>
@@ -128,22 +168,22 @@
 
             <!-- KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="card-hover bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subscribed Contacts</div>
                     <div id="kpi-subscribed" class="text-3xl font-extrabold text-chimp-dark mt-2">0</div>
                     <div id="kpi-total-sub" class="text-xs text-emerald-600 font-medium mt-1">of 0 total in audience</div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="card-hover bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Emails Sent</div>
                     <div id="kpi-sent" class="text-3xl font-extrabold text-chimp-dark mt-2">0</div>
                     <div class="text-xs text-slate-500 mt-1">Across all campaigns</div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="card-hover bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg. Open Rate</div>
                     <div id="kpi-open-rate" class="text-3xl font-extrabold text-chimp-teal mt-2">—</div>
                     <div class="text-xs text-slate-500 mt-1">Simulated tracking pixel</div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="card-hover bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg. Click Rate</div>
                     <div id="kpi-click-rate" class="text-3xl font-extrabold text-indigo-600 mt-2">—</div>
                     <div class="text-xs text-slate-500 mt-1">Tracked link redirects</div>
@@ -328,7 +368,7 @@
     <!-- MODAL: REVIEW, QUEUE & SEND                -->
     <!-- ========================================== -->
     <div id="send-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+        <div class="modal-card-animate bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 class="text-base font-bold">Ready to Send?</h3>
                 <button onclick="closeSendModal()" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -348,7 +388,7 @@
                         <span id="send-progress-pct">0%</span>
                     </div>
                     <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="send-progress-bar" class="h-full bg-chimp-teal transition-all duration-300" style="width:0%"></div>
+                        <div id="send-progress-bar" class="shimmer-bar h-full bg-chimp-teal transition-all duration-300" style="width:0%"></div>
                     </div>
                     <div id="send-queue-log" class="max-h-40 overflow-y-auto space-y-1.5 pt-2 text-[11px]"></div>
                 </div>
@@ -367,7 +407,7 @@
     <!-- MODAL: DOMAIN, SENDER & EMAILJS SETTINGS   -->
     <!-- ========================================== -->
     <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="modal-card-animate bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 class="text-sm font-bold">Sender, Compliance & EmailJS Settings</h3>
                 <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -408,7 +448,7 @@
     <!-- MODAL: ADD / EDIT SUBSCRIBER               -->
     <!-- ========================================== -->
     <div id="contact-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="modal-card-animate bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 id="contact-modal-title" class="text-sm font-bold">Add Subscriber</h3>
                 <button onclick="closeContactModal()" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -457,7 +497,7 @@
 
     <!-- MODAL: CSV IMPORT -->
     <div id="csv-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="modal-card-animate bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 class="text-sm font-bold">Import Audience (CSV)</h3>
                 <button onclick="closeCsvModal()" class="text-slate-400 hover:text-slate-600">✕</button>
@@ -560,22 +600,29 @@
             const dot = document.getElementById('sidebar-engine-dot');
             const modeText = document.getElementById('topbar-mode-text');
             if (isRealSending()) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
                 modeText.textContent = 'Live EmailJS Sending Enabled';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
                 modeText.textContent = 'Simulation Mode (Connect EmailJS for real sends)';
             }
         }
 
         function switchView(view) {
             ['dashboard', 'audience', 'builder', 'campaigns'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                const section = document.getElementById(`view-${v}`);
+                const isActive = v === view;
+                section.classList.toggle('hidden', !isActive);
+                if (isActive) {
+                    section.classList.remove('view-animate');
+                    void section.offsetWidth; // trigger smooth re-animation
+                    section.classList.add('view-animate');
+                }
                 const btn = document.getElementById(`nav-${v}`);
-                if (v === view) {
-                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors bg-slate-100 text-chimp-dark';
+                if (isActive) {
+                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-chimp-dark';
                 } else {
-                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-50';
+                    btn.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-50';
                 }
             });
             if (view === 'dashboard') renderDashboard();
